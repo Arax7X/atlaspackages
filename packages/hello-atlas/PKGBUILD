@@ -1,0 +1,15 @@
+# Maintainer: Arax7X <contact@example.com>
+pkgname=hello-atlas
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="A small demonstration package for the AtlasPackages repository"
+arch=('x86_64')
+url="https://github.com/Arax7X/atlaspackages"
+license=('MIT')
+
+package() {
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/hello-atlas" <<'EOF'
+#!/bin/sh
+printf 'Hello from AtlasPackages!\n'
+EOF
+}
