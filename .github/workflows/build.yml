@@ -1,0 +1,20 @@
+name: Build and validate packages
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: |
+          pacman -Syu --noconfirm --needed base-devel namcap pacman-contrib git
+      - name: Validate package recipes
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/check-pkgbuild.sh

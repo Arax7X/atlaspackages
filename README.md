@@ -1,0 +1,43 @@
+# AtlasPackages
+
+AtlasPackages is an original, lightweight repository of Arch Linux packages maintained with reproducible build scripts.
+
+## Repository layout
+
+- `packages/` contains package recipes and package-specific sources.
+- `scripts/` builds packages and generates repository databases.
+- `repo/` is generated and should not be edited by hand.
+- `.github/workflows/` runs validation and builds packages in Arch Linux containers.
+
+## Adding a package
+
+1. Create `packages/<package-name>/PKGBUILD`.
+2. Run `./scripts/check-pkgbuild.sh packages/<package-name>/PKGBUILD`.
+3. Build with `./scripts/build-packages.sh packages/<package-name>/PKGBUILD`.
+4. Update repository metadata with `./scripts/update-repo.sh`.
+
+## Local build requirements
+
+Arch Linux with `base-devel`, `pacman-contrib`, `namcap`, and `archlinux-keyring`:
+
+```bash
+sudo pacman -S --needed base-devel pacman-contrib namcap
+./scripts/build-packages.sh
+./scripts/update-repo.sh
+```
+
+## Use this repository
+
+Add this configuration to `/etc/pacman.conf` after publishing a repository:
+
+```ini
+[atlaspackages]
+SigLevel = Optional TrustAll
+Server = https://USERNAME.github.io/atlaspackages/$arch
+```
+
+Replace `USERNAME` with the GitHub owner that hosts the repository pages.
+
+## Status
+
+The repository starts with a simple `hello-atlas` package and a set of automation scripts. The generated package database is intentionally excluded from source control.
