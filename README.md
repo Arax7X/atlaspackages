@@ -41,3 +41,15 @@ Replace `USERNAME` with the GitHub owner that hosts the repository pages.
 ## Status
 
 The repository starts with a simple `hello-atlas` package and a set of automation scripts. The generated package database is intentionally excluded from source control.
+
+## Package index
+
+Run `./scripts/list-packages.sh` to inspect available package recipes.
+
+## Maintainer checklist
+
+- [ ] Run `./scripts/check-pkgbuild.sh`
+- [ ] Review package metadata and license
+- [ ] Build the package on a clean Arch Linux environment
+- [ ] Update repository metadata with `./scripts/update-repo.sh`
+- [ ] Publish packages and database files
