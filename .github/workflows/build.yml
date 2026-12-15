@@ -18,3 +18,5 @@ jobs:
         run: |
           chmod +x scripts/*.sh
           ./scripts/check-pkgbuild.sh
+      - name: List package index
+        run: ./scripts/list-packages.sh
