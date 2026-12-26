@@ -20,3 +20,14 @@ jobs:
           ./scripts/check-pkgbuild.sh
       - name: List package index
         run: ./scripts/list-packages.sh
+      - name: Build, index and install the packages
+        run: |
+          # makepkg refuses to run as root.
+          useradd --create-home builder
+          chown -R builder .
+          runuser -u builder -- ./scripts/build-packages.sh
+          runuser -u builder -- ./scripts/update-repo.sh
+          test -z "$(find repo -xtype l)"
+          printf '[atlaspackages]\nSigLevel = Never\nServer = file://%s/repo\n' "$PWD" >> /etc/pacman.conf
+          pacman -Sy --noconfirm hello-atlas
+          hello-atlas | grep -x 'Hello from AtlasPackages!'

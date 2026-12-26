@@ -18,6 +18,9 @@ fi
 
 repo-add --new "$database" "${packages[@]}"
 ln -sf "$(basename "$database")" repo/atlaspackages.db
-ln -sf "$(basename "$database").sig" repo/atlaspackages.db.sig 2>/dev/null || true
+# Only link a signature that exists, so no broken link is published.
+if [[ -f "$database.sig" ]]; then
+  ln -sf "$(basename "$database").sig" repo/atlaspackages.db.sig
+fi
 
 echo "Updated $database"
