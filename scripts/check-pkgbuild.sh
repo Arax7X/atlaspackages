@@ -22,6 +22,12 @@ for pkgbuild in "${pkgbuilds[@]}"; do
   fi
 
   bash -n "$pkgbuild"
+  for field in pkgname pkgver pkgrel pkgdesc license arch; do
+    if ! grep -qE "^$field=" "$pkgbuild"; then
+      echo "$pkgbuild: $field is missing" >&2
+      exit 1
+    fi
+  done
   echo "Checked $pkgbuild"
 
   if command -v namcap >/dev/null 2>&1 && command -v makepkg >/dev/null 2>&1; then
