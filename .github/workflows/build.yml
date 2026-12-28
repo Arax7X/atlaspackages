@@ -31,3 +31,12 @@ jobs:
           printf '[atlaspackages]\nSigLevel = Never\nServer = file://%s/repo\n' "$PWD" >> /etc/pacman.conf
           pacman -Sy --noconfirm hello-atlas
           hello-atlas | grep -x 'Hello from AtlasPackages!'
+      - name: Keep the newest version when old builds are still in repo/
+        run: |
+          for version in 1.0.10 1.0.9; do
+            sed -i "s/^pkgver=.*/pkgver=$version/" packages/hello-atlas/PKGBUILD
+            runuser -u builder -- ./scripts/build-packages.sh
+          done
+          rm -f repo/atlaspackages.db* repo/atlaspackages.files*
+          runuser -u builder -- ./scripts/update-repo.sh
+          bsdtar -tf repo/atlaspackages.db.tar.gz | grep -x 'hello-atlas-1.0.10-1/'
