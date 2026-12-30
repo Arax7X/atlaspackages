@@ -25,11 +25,18 @@ fi
 # Set here because makepkg.conf may send packages elsewhere or compress them differently.
 export PKGDEST="$PWD/repo" PKGEXT=.pkg.tar.zst
 
+sign=()
+if [[ -n "${GPGKEY:-}" ]]; then
+  sign=(--sign --key "$GPGKEY")
+fi
+
 for pkgbuild in "${pkgbuilds[@]}"; do
   package_dir=$(dirname "$pkgbuild")
   echo "Building $package_dir"
   (
     cd "$package_dir"
-    makepkg --cleanbuild --clean --syncdeps --noconfirm --force
+    # A signature left from an earlier build would not match the new package.
+    makepkg --packagelist | while IFS= read -r built; do rm -f "$built.sig"; done
+    makepkg --cleanbuild --clean --syncdeps --noconfirm --force "${sign[@]}"
   )
 done

@@ -26,6 +26,19 @@ sudo pacman -S --needed base-devel pacman-contrib namcap
 ./scripts/update-repo.sh
 ```
 
+## Signed packages
+
+Set `GPGKEY` to the ID of your signing key for both steps, and every package and the database get a
+signature:
+
+```bash
+GPGKEY=0123ABCD ./scripts/build-packages.sh
+GPGKEY=0123ABCD ./scripts/update-repo.sh
+```
+
+Machines that use the repository import the public key once (`sudo pacman-key --add key.asc`, then
+`sudo pacman-key --lsign-key 0123ABCD`) and can then use `SigLevel = Required` instead of the line below.
+
 ## Use this repository
 
 Add this configuration to `/etc/pacman.conf` after publishing a repository:

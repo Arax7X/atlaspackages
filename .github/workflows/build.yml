@@ -50,3 +50,17 @@ jobs:
           rm -f repo/atlaspackages.db* repo/atlaspackages.files*
           runuser -u builder -- ./scripts/update-repo.sh
           bsdtar -tf repo/atlaspackages.db.tar.gz | grep -x 'hello-atlas-1.0.10-1/'
+      - name: Signed packages install with signatures required
+        run: |
+          runuser -u builder -- gpg --batch --passphrase '' --quick-gen-key 'CI <ci@example.com>' rsa3072 sign never
+          key=$(runuser -u builder -- gpg --list-secret-keys --with-colons | awk -F: '/^fpr/ {print $10; exit}')
+          rm -f repo/*
+          runuser -u builder -- env GPGKEY="$key" ./scripts/build-packages.sh
+          runuser -u builder -- env GPGKEY="$key" ./scripts/update-repo.sh
+          pacman-key --init
+          runuser -u builder -- gpg --export "$key" | pacman-key --add -
+          pacman-key --lsign-key "$key"
+          sed -i 's/^SigLevel = Never/SigLevel = Required/' /etc/pacman.conf
+          rm -f /var/cache/pacman/pkg/hello-atlas-* /var/lib/pacman/sync/atlaspackages.*
+          pacman -Syy --noconfirm hello-atlas
+          hello-atlas | grep -x 'Hello again!'
