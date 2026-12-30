@@ -17,7 +17,8 @@ if [[ ${#packages[@]} -eq 0 ]]; then
 fi
 
 # Files are taken in name order, where 1.0.9 comes after 1.0.10, so never go back a version.
-repo-add --new --prevent-downgrade "$database" "${packages[@]}"
+# A version that is listed already is added again: a rebuild has a new checksum.
+repo-add --prevent-downgrade "$database" "${packages[@]}"
 ln -sf "$(basename "$database")" repo/atlaspackages.db
 # Only link a signature that exists, so no broken link is published.
 if [[ -f "$database.sig" ]]; then

@@ -40,3 +40,11 @@ jobs:
           rm -f repo/atlaspackages.db* repo/atlaspackages.files*
           runuser -u builder -- ./scripts/update-repo.sh
           bsdtar -tf repo/atlaspackages.db.tar.gz | grep -x 'hello-atlas-1.0.10-1/'
+      - name: A rebuild of the same version still installs
+        run: |
+          sed -i 's/Hello from AtlasPackages!/Hello again!/' packages/hello-atlas/PKGBUILD
+          runuser -u builder -- ./scripts/build-packages.sh
+          runuser -u builder -- ./scripts/update-repo.sh
+          rm -f /var/cache/pacman/pkg/hello-atlas-*
+          pacman -Syy --noconfirm hello-atlas
+          hello-atlas | grep -x 'Hello again!'
