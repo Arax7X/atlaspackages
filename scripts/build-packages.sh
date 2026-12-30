@@ -22,12 +22,14 @@ if ! command -v makepkg >/dev/null 2>&1; then
   exit 1
 fi
 
+# Set here because makepkg.conf may send packages elsewhere or compress them differently.
+export PKGDEST="$PWD/repo" PKGEXT=.pkg.tar.zst
+
 for pkgbuild in "${pkgbuilds[@]}"; do
   package_dir=$(dirname "$pkgbuild")
   echo "Building $package_dir"
   (
     cd "$package_dir"
-    makepkg --cleanbuild --clean --syncdeps --noconfirm
+    makepkg --cleanbuild --clean --syncdeps --noconfirm --force
   )
-  mv "$package_dir"/*.pkg.tar.zst repo/
 done

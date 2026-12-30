@@ -25,6 +25,8 @@ jobs:
           # makepkg refuses to run as root.
           useradd --create-home builder
           chown -R builder .
+          # The scripts must cope with a maintainer's own makepkg settings.
+          printf "PKGDEST=/tmp\nPKGEXT='.pkg.tar.gz'\n" >> /etc/makepkg.conf
           runuser -u builder -- ./scripts/build-packages.sh
           runuser -u builder -- ./scripts/update-repo.sh
           test -z "$(find repo -xtype l)"
