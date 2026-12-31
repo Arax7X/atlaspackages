@@ -28,6 +28,17 @@ for pkgbuild in "${pkgbuilds[@]}"; do
       exit 1
     fi
   done
+  # makepkg refuses these only when the build starts.
+  pkgver=$(sed -n 's/^pkgver=\([^#[:space:]]*\).*/\1/p' "$pkgbuild" | tr -d "\"'" | head -n1)
+  if [[ "$pkgver" == *-* || "$pkgver" == *:* || "$pkgver" == */* ]]; then
+    echo "$pkgbuild: pkgver '$pkgver' must not contain - : or /" >&2
+    exit 1
+  fi
+  pkgrel=$(sed -n 's/^pkgrel=\([^#[:space:]]*\).*/\1/p' "$pkgbuild" | tr -d "\"'" | head -n1)
+  if [[ "$pkgrel" != \$* && ! "$pkgrel" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+    echo "$pkgbuild: pkgrel '$pkgrel' must be a number" >&2
+    exit 1
+  fi
   echo "Checked $pkgbuild"
 
   if command -v namcap >/dev/null 2>&1 && command -v makepkg >/dev/null 2>&1; then
