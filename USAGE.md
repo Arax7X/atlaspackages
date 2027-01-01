@@ -41,12 +41,13 @@ Machines that use the repository import the public key once (`sudo pacman-key --
 
 ## Use this repository
 
-Add this configuration to `/etc/pacman.conf` after publishing a repository:
+Publish the files in `repo/` (they sit in one folder, for all architectures), then add this to
+`/etc/pacman.conf`:
 
 ```ini
 [atlaspackages]
 SigLevel = Optional TrustAll
-Server = https://USERNAME.github.io/atlaspackages/$arch
+Server = https://USERNAME.github.io/atlaspackages
 ```
 
 Replace `USERNAME` with the GitHub owner that hosts the repository pages.
