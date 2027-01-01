@@ -18,6 +18,15 @@ jobs:
         run: |
           chmod +x scripts/*.sh
           ./scripts/check-pkgbuild.sh
+      - name: A source without checksums is rejected
+        run: |
+          recipe=$(mktemp -d)/PKGBUILD
+          printf 'pkgname=x\npkgver=1\npkgrel=1\npkgdesc=x\nlicense=(MIT)\narch=(any)\nsource=(a)\n' > "$recipe"
+          if ./scripts/check-pkgbuild.sh "$recipe"; then exit 1; fi
+          printf "sha256sums=('SKIP')\nsource_x86_64=(\n  b\n)\n" >> "$recipe"
+          if ./scripts/check-pkgbuild.sh "$recipe"; then exit 1; fi
+          printf "sha256sums_x86_64=('SKIP')\n" >> "$recipe"
+          ./scripts/check-pkgbuild.sh "$recipe"
       - name: List package index
         run: ./scripts/list-packages.sh
       - name: Build, index and install the packages

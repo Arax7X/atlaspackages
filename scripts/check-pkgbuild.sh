@@ -39,6 +39,13 @@ for pkgbuild in "${pkgbuilds[@]}"; do
     echo "$pkgbuild: pkgrel '$pkgrel' must be a number" >&2
     exit 1
   fi
+  # Every source list needs checksums of its own, also the ones for one architecture.
+  while IFS= read -r suffix; do
+    if ! grep -qE "^(ck|md5|sha1|sha224|sha256|sha384|sha512|b2)sums$suffix=" "$pkgbuild"; then
+      echo "$pkgbuild: source$suffix has no checksums (run updpkgsums)" >&2
+      exit 1
+    fi
+  done < <(sed -nE 's/^source(_[a-z0-9_]+)?=\([[:space:]]*([^)[:space:]].*)?$/\1/p' "$pkgbuild")
   echo "Checked $pkgbuild"
 
   if command -v namcap >/dev/null 2>&1 && command -v makepkg >/dev/null 2>&1; then
